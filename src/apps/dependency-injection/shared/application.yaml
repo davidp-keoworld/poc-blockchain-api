@@ -1,0 +1,118 @@
+services:
+  # shared.RemoteConfig:
+  #   factory:
+  #     class: ../config/config/remoteConfig/RemoteConfigConfigurationFactory
+  #     method: 'createConfig'
+
+  # shared.Config:
+  #   factory:
+  #     class: ../config/config/remoteConfig/RemoteConfigInitFactory
+  #     method: 'createConfig'
+  #   arguments: ['@shared.RemoteConfig']
+
+  shared.Config:
+    class: ../config/config/convict/convictConfig.ts
+    main: ConvictConfig
+
+  shared.PostgreConfig:
+    factory:
+      class: ../config/persistence/typeorm/TypeOrmConfigFactory
+      method: 'createConfig'
+    arguments: ['@shared.Config']
+
+  shared.domain.EventBus:
+    factory:
+      class: ../config/events/pubSub/PubSubEventBusFactory
+      method: 'create'
+    arguments: ['@shared.PubSubConfigurer', '@shared.Logger']
+
+  shared.PubSubConfigurer:
+    class: ../../../../node_modules/@keo/events/dist/index.js
+    main: PubSubConfigurer
+    arguments: ['@shared.PubSubConfig']
+
+  shared.PubSubConfig:
+    factory:
+      class: ../config/events/pubSub/PubSubConfigFactory
+      method: 'createConfig'
+    arguments: ['@shared.Config']
+
+  shared.ConnectionManager:
+    factory:
+      class: ../config/persistence/typeorm/TypeOrmClientFactory
+      method: 'createClient'
+    arguments: ['customer', '@shared.PostgreConfig']
+
+  shared.domain.CommandBus:
+    class: ../../../../node_modules/@keo/events/dist/index.js
+    main: InMemoryCommandBus
+    arguments: ['@shared.CommandHandlers']
+
+  shared.domain.QueryBus:
+    class: ../../../../node_modules/@keo/events/dist/index.js
+    main: InMemoryQueryBus
+    arguments: ['@shared.QueryHandlers']
+
+  shared.CommandHandlers:
+    class: ../../../../node_modules/@keo/events/dist/index.js
+    main: CommandHandlers
+    arguments: ['!tagged commandHandler']
+
+  shared.QueryHandlers:
+    class: ../../../../node_modules/@keo/events/dist/index.js
+    main: QueryHandlers
+    arguments: ['!tagged queryHandler']
+
+  shared.Logger:
+    class: ../../../../node_modules/@keo/logger/dist/index.js
+    main: WinstonLogger
+
+  shared.DbTransaction:
+    class: ../../../../node_modules/@keo/persistence/dist/index.js
+    main: TypeOrmTransaction
+    arguments: ['@shared.ConnectionManager']
+
+  shared.HttpRequest:
+    class: ../../../../node_modules/@keo/request/dist/index.js
+    main: AxiosHttpRequest
+
+  shared.rest:
+    class: '../../../../node_modules/@keo/domain/dist/index.js'
+    main: 'ServiceRest'
+    arguments: ['@shared.HttpRequest']
+
+  shared.LocaleService:
+    class: ../../../../node_modules/@keo/localization/dist/index.js
+    main: I18nLocaleService
+    arguments: ['@shared.I18nConfig']
+
+  shared.I18nConfig:
+    class: ../config/locale/i18nConfigurer
+    main: I18nConfigurer
+
+  shared.AlgorandClientConfig:
+    factory:
+      class: ../config/service/algorand/AlgorandClientFactory
+      method: 'createClient'
+    arguments: []
+
+  shared.BlockchainService:
+    class: ../../../contexts/shared/infrastructure/algorand/algorandBlockchain.service
+    main: 'AlgorandBlockchainService'
+    arguments: ['@shared.AlgorandClientConfig']
+
+  shared.KmsRepository:
+    class: ../../../contexts/shared/infrastructure/persistence/typeOrmKms.repository
+    main: TypeOrmKmsRepository
+    arguments: ['@shared.ConnectionManager', '@shared.DbTransaction']
+    # class: ../../../contexts/shared/infrastructure/mock/mockKms.repository
+    # main: MockKmsRepository
+    # arguments: []
+
+  shared.AccountInfoRepository:
+    class: ../../../contexts/shared/infrastructure/persistence/typeOrmAccountInfo.repository
+    main: TypeOrmAccountInfoRepository
+    arguments: ['@shared.ConnectionManager', '@shared.DbTransaction']
+    # class: ../../../contexts/shared/infrastructure/mock/mockAccountInfo.repository
+    # main: MockAccountInfoRepository
+    # argmunets: []

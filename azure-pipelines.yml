@@ -1,0 +1,22 @@
+trigger:
+  batch: false
+  branches:
+    include:
+    - "main"
+    - "stage"
+    - "qa"
+    - "develop"
+
+pool:
+  vmImage: "windows-latest"
+
+resources:
+  repositories:
+  - repository: keo-gbl-devops
+    type: git
+    name: KEO/keo-gbl-devops
+
+steps:
+- template: .azuredevops/util/steps-npmLint.yml@keo-gbl-devops
+  parameters:
+    NODE_VERSION: '18.x'

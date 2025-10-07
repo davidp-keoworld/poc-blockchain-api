@@ -1,0 +1,36 @@
+graph TD
+    subgraph api["keo-blockchain-api"]
+        E1["1a. notify<br/>invoice created"]
+        E2["2a. approve invoice<br/>_dapp_"]
+        DB[("accounts<br/>transactions")]
+        N2["2d. notify<br/>asset transfered"]
+        N3["3b. notify<br/>disbursement confirmed"]
+        E3["4a. Repayment<br/>confirmed"]
+    end
+
+    subgraph blockchain["blockchain"]
+        LA["Lender Account"]
+        SA["Supplier Account"]
+        RA["Reserve Account"]
+        TRASH[/"🗑️"/]
+    end
+
+    E1 -.->|"1. MINT<br/>1b. create asset"| LA
+    
+    LA -->|"2c. transfer asset<br/>_disbursement_"| SA
+    E2 -.->|"2b. opt-in<br/>to asset"| SA
+    
+    LA -.-> N2
+    N2 -.-> DB
+    
+    DB -.-> N3
+    
+    SA -->|"3c. reserve asset<br/>_withdraw_"| RA
+    
+    E3 -.->|"4b. opt-in asset"| LA
+    E3 -.->|"4d. destroy asset<br/>_repayment_"| LA
+    LA -->|"4c. transfer asset"| RA
+    LA -->|"4. BURN"| TRASH
+    
+    style api fill:#d0e0ff
+    style blockchain fill:#fff

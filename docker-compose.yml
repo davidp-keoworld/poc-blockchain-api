@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  apm-server:
+    image: docker.elastic.co/apm/apm-server:7.8.1
+    ports:
+      - '8200:8200'
+  postgres:
+    image: postgres
+    environment:
+      - POSTGRES_PASSWORD=K30!
+      - POSTGRES_USER=keo
+      - POSTGRES_DB=blockchaindb
+    ports:
+      - '5432:5432'
+    restart: always
+    command: >
+      bash -c "
+      docker-entrypoint.sh postgres &
+      sleep 10
+      PGPASSWORD=K30! psql -U keo -d blockchaindb -c 'CREATE SCHEMA IF NOT EXISTS oltp;'
+      wait
+      "
+  # elasticsearch:
+  #   image: docker.elastic.co/elasticsearch/elasticsearch:7.9.3
+  #   container_name: keo-elasticsearch
+  #   environment:
+  #     - node.name=keo-elasticsearch
+  #     - discovery.type=single-node #Elasticsearch forms a single-node cluster
+  #     - bootstrap.memory_lock=true # might cause the JVM or shell session to exit if it tries to allocate more memory than is available!
+  #     - 'ES_JAVA_OPTS=-Xms2048m -Xmx2048m'
+  #   ulimits:
+  #     memlock:
+  #       soft: -1 # The memlock soft and hard values configures the range of memory that ElasticSearch will use. Setting this to –1 means unlimited.
+  #       hard: -1
+  #   volumes:
+  #     - esdata:/usr/share/elasticsearch/data
+  #   ports:
+  #     - '9200:9200'
+  # kibana:
+  #   image: docker.elastic.co/kibana/kibana:7.8.1
+  #   container_name: keo-kibana
+  #   environment:
+  #     ELASTICSEARCH_URL: http://keo-elasticsearch:9200
+  #     ELASTICSEARCH_HOSTS: http://keo-elasticsearch:9200
+  #   ports:
+  #     - 5601:5601
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:7.9.3
+    user: root
+    volumes:
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./logs:/logs:ro,delegated
+    command: filebeat -e -strict.perms=false
+
+volumes:
+  node_modules:
+  esdata:
+    driver: local

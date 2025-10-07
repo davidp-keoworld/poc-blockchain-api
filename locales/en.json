@@ -1,0 +1,6 @@
+{
+	"account.created": "account.created",
+	"invoice.minted": "invoice.minted",
+	"invoice.asset.transfered": "invoice.asset.transfered",
+	"invoice.asset.withdrawed": "invoice.asset.withdrawed"
+}

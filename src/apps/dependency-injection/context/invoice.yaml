@@ -1,0 +1,47 @@
+imports:
+  - { resource: ../shared/application.yaml }
+
+services:
+  invoice.application.InvoiceAssetMinter:
+    class: ../../../contexts/blockchain/invoice/application/mintAsset/invoiceAssetMinter.useCase
+    main: InvoiceAssetMinter
+    arguments: [
+      '@invoice.domain.InvoiceRepository',
+      '@shared.KmsRepository',
+      '@shared.BlockchainService',
+      '@shared.LocaleService'
+    ]
+  
+  invoice.application.InvoiceTransferApprover:
+    class: ../../../contexts/blockchain/invoice/application/transferApprove/invoiceTransferApprover.useCase
+    main: InvoiceTransferApprover
+    arguments: [
+      '@invoice.domain.InvoiceRepository',
+      '@shared.AccountInfoRepository',
+      '@shared.KmsRepository',
+      '@shared.BlockchainService',
+      '@shared.LocaleService'
+    ]
+  
+  invoice.application.InvoiceWithdrawer:
+    class: ../../../contexts/blockchain/invoice/application/withdraw/invoiceWithdrawer.useCase
+    main: InvoiceWithdrawer
+    arguments: [
+      '@invoice.domain.InvoiceRepository',
+      '@shared.KmsRepository',
+      '@shared.BlockchainService',
+      '@shared.LocaleService'
+    ]
+
+  invoice.application.InvoiceGetBySupplier:
+    class: ../../../contexts/blockchain/invoice/application/getBySupplierAccount/invoiceGetBySupplierAccount.useCase
+    main: InvoiceGetBySupplier
+    arguments: ['@invoice.domain.InvoiceRepository']
+
+  invoice.domain.InvoiceRepository:
+    class: ../../../contexts/blockchain/invoice/infrastructure/persistence/typeOrmInvoice.repository
+    main: TypeOrmInvoiceRepository
+    arguments: ['@shared.ConnectionManager', '@shared.DbTransaction']
+    # class: ../../../contexts/blockchain/invoice/infrastructure/mock/mockInvoice.repository
+    # main: MockInvoiceRepository
+    # arguments: []

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.tmp
+logs/
+data
+test-results.xml
+.env
+fb-sa.json
+sa.json
+.nyc_output/
+.npmrc

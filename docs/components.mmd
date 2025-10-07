@@ -1,0 +1,25 @@
+graph TD
+    WW["«Interface»<br/>wallet-webui"]
+    
+    PI["«External»<br/>public-indexer-api"]
+    AN["«External»<br/>algorand-network"]
+    KA["«Application»<br/>keo-blockchain-api"]
+    
+    BDB[("blockchain-db")]
+    GDB["«KMS»<br/>gcp-wallet-keys-db"]
+    
+    WW --> PI
+    WW --> KA
+    
+    PI <--> AN
+    AN <--> KA
+    
+    KA --> BDB
+    KA --> GDB
+    
+    style WW fill:#6a3,color:#fff
+    style KA fill:#9cf
+    style BDB fill:#fcc
+    style PI fill:#fff,stroke:#333
+    style AN fill:#fff,stroke:#333
+    style GDB fill:#fff,stroke:#333

@@ -1,0 +1,21 @@
+imports:
+  - { resource: ../shared/application.yaml }
+
+services:
+  account.application.AccountCreator:
+    class: ../../../contexts/blockchain/account/application/create/accountCreator.useCase
+    main: AccountCreator
+    arguments: [
+      '@account.domain.AccountRepository',
+      '@shared.KmsRepository',
+      '@shared.BlockchainService',
+      '@shared.LocaleService'
+    ]
+
+  account.domain.AccountRepository:
+    class: ../../../contexts/blockchain/account/infrastructure/persistence/typeOrmAccount.repository
+    main: TypeOrmAccountRepository
+    arguments: ['@shared.ConnectionManager', '@shared.DbTransaction']
+    # class: ../../../contexts/blockchain/account/infrastructure/mock/mockAccount.repository
+    # main: MockAccountRepository
+    # arguments: ['@shared.Logger']

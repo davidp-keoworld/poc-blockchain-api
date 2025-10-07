@@ -1,0 +1,6 @@
+imports:
+  - { resource: ./shared/application.yaml }
+  - { resource: ./apps/api.yaml }
+  - { resource: ./apps/events.yaml }
+  - { resource: ./context/account.yaml }
+  - { resource: ./context/invoice.yaml }

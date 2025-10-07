@@ -1,0 +1,25 @@
+services:
+  apps.api.account.create.AccountPostController:
+    class: ../../api/blockchain/account/create/accountPost.controller
+    main: AccountPostController
+    arguments: ['@account.application.AccountCreator']
+  
+  apps.api.invoice.mint.InvoiceMintPostController:
+    class: ../../api/blockchain/invoice/mint/invoiceMintPost.controller
+    main: InvoiceMintPostController
+    arguments: ['@invoice.application.InvoiceAssetMinter']
+
+  apps.api.invoice.pay.InvoicePayPostController:
+    class: ../../api/blockchain/invoice/payer/invoiceMintPost.controller
+    main: InvoicePayPostController
+    arguments: ['@invoice.application.InvoiceTransferApprover']
+
+  apps.api.invoice.getBySupplier.InvoiceGetBySupplierController:
+    class: ../../api/blockchain/invoice/getBySupplierAccount/invoiceGetBySupplier.controller
+    main: InvoiceGetBySupplierController
+    arguments: ['@invoice.application.InvoiceGetBySupplier']
+
+  apps.api.invoice.withdraw.InvoiceWithdrawPostController:
+    class: ../../api/blockchain/invoice/withdraw/invoiceWithdrawPost.controller
+    main: InvoiceWithdrawPostController
+    arguments: ['@invoice.application.InvoiceWithdrawer']

@@ -1,0 +1,8 @@
+imports:
+  - { resource: ./application.yaml }
+
+services:
+  shared.Monitoring:
+    class: ../../../node_modules/@keo/monitoring/dist/index.js
+    main: LocalApm
+    arguments: ['@shared.Logger']
